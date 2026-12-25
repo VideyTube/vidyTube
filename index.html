@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vidyTube</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#050507;color:#fff;font-family:system-ui,sans-serif;padding:16px}
+h1{font-size:1.3rem;margin-bottom:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;max-width:1100px;margin:auto}
+.card{background:#15161b;border:1px solid #2b2d35;border-radius:18px;overflow:hidden;color:inherit;font:inherit;padding:0;cursor:pointer}
+.thumb{position:relative;aspect-ratio:9/16;background:#22242c}
+.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:#f8617f}
+.play::after{content:"";position:absolute;top:18px;left:22px;border-left:18px solid #fff;border-block:10px solid transparent}
+dialog{margin:auto;border:0;background:#000;padding:0;max-width:95vw}
+dialog::backdrop{background:#000d}
+dialog video{display:block;max-width:95vw;max-height:85vh}
+dialog button{width:100%;padding:12px;background:#15161b;color:#fff;border:0;font:inherit}
+</style>
+</head>
+<body>
+<h1>vidyTube</h1>
+<main id="grid"></main>
+<dialog id="box">
+  <video id="player" controls playsinline></video>
+  <button onclick="box.close()">Close</button>
+</dialog>
+<script>
+// Put your files in the "videos" folder and list their names here
+const videos = [
+  "video1.mp4",
+  "video2.mp4",
+  "video3.mp4",
+  "video4.mp4"
+];
+
+for (const file of videos) {
+  const src = "videos/" + encodeURIComponent(file);
+  const card = document.createElement("button");
+  card.className = "card";
+  card.setAttribute("aria-label", "Play video");
+  card.innerHTML = '<div class="thumb"><video preload="metadata" muted playsinline></video><span class="play"></span></div>';
+  card.querySelector("video").src = src + "#t=0.5";
+  card.onclick = () => { player.src = src; box.showModal(); player.play(); };
+  grid.append(card);
+}
+box.onclose = () => player.pause();
+</script>
+</body>
+</html>
