@@ -2,128 +2,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vidyTube</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
+*{box-sizing:border-box;margin:0}
+body{
+ background:#050507;color:white;
+ font-family:system-ui,sans-serif;padding:16px
 }
-
-body {
-  background: #050507;
-  color: #fff;
-  font-family: system-ui, sans-serif;
-  padding: 16px;
+h1{text-align:center;margin:12px 0 22px;font-size:28px}
+#grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;max-width:1100px;margin:auto
 }
-
-h1 {
-  font-size: 1.5rem;
-  margin-bottom: 20px;
-  text-align: center;
+.card{
+ border:1px solid #292a35;border-radius:16px;
+ overflow:hidden;background:#15161b;
+ cursor:pointer;color:white;padding:0;
 }
-
-#grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 18px;
-  max-width: 1100px;
-  margin: auto;
+.thumb{
+ position:relative;aspect-ratio:9/16;
+ background:#20202b;overflow:hidden
 }
-
-.card {
-  background: #15161b;
-  border: 1px solid #2b2d35;
-  border-radius: 14px;
-  overflow: hidden;
-  color: white;
-  cursor: pointer;
-  padding: 0;
-  text-align: center;
+.thumb img{
+ width:100%;height:100%;object-fit:cover;
+ display:block
 }
-
-.thumb {
-  position: relative;
-  aspect-ratio: 9 / 16;
-  background: linear-gradient(145deg, #252536, #101018);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.play{
+ position:absolute;inset:0;margin:auto;
+ width:58px;height:58px;border-radius:50%;
+ background:#f8617f;
+ box-shadow:0 0 25px #f8617f66;
 }
-
-.play {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: #f8617f;
-  position: relative;
-  box-shadow: 0 0 25px #f8617f55;
+.play:after{
+ content:"";position:absolute;top:18px;left:23px;
+ border-left:19px solid white;
+ border-top:11px solid transparent;
+ border-bottom:11px solid transparent
 }
-
-.play::after {
-  content: "";
-  position: absolute;
-  top: 18px;
-  left: 23px;
-  border-left: 19px solid white;
-  border-top: 11px solid transparent;
-  border-bottom: 11px solid transparent;
+.label{
+ display:block;padding:12px 5px;
+ font-size:14px;text-align:center
 }
-
-.card:hover {
-  border-color: #f8617f;
-  transform: translateY(-3px);
+.card:active{transform:scale(.98)}
+dialog{
+ margin:auto;border:0;border-radius:12px;
+ background:#000;width:95vw;max-width:750px
 }
-
-.card span.label {
-  display: block;
-  padding: 12px 5px;
-  font-size: 13px;
+dialog::backdrop{background:#000e}
+iframe{
+ width:100%;height:75vh;border:0;display:block;
+ background:#000
 }
-
-dialog {
-  margin: auto;
-  border: 1px solid #333;
-  border-radius: 12px;
-  background: #000;
-  padding: 0;
-  width: 95vw;
-  max-width: 750px;
+.close{
+ width:100%;padding:14px;background:#f8617f;
+ color:white;border:0;font-size:16px
 }
-
-dialog::backdrop {
-  background: #000e;
-}
-
-.player-frame {
-  width: 100%;
-  height: 75vh;
-  border: 0;
-  display: block;
-  background: #000;
-}
-
-.close-btn {
-  width: 100%;
-  padding: 14px;
-  background: #f8617f;
-  color: white;
-  border: 0;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-@media (max-width: 480px) {
-  #grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-
-  .player-frame {
-    height: 75vh;
-  }
+@media(min-width:700px){
+ #grid{grid-template-columns:repeat(4,1fr)}
 }
 </style>
 </head>
@@ -131,98 +70,151 @@ dialog::backdrop {
 <body>
 
 <h1>vidyTube</h1>
-
 <main id="grid"></main>
 
 <dialog id="box">
-  <iframe
-    id="player"
-    class="player-frame"
-    allow="autoplay; fullscreen; picture-in-picture"
-    allowfullscreen
-    playsinline>
-  </iframe>
-
-  <button class="close-btn" id="closeBtn">
-    Close Video ✕
-  </button>
+ <iframe id="player"
+ allow="autoplay; fullscreen; picture-in-picture"
+ allowfullscreen></iframe>
+ <button class="close" id="closeBtn">Close ✕</button>
 </dialog>
 
 <script>
-const videoIDs = [
-  "7CW6RSX2nRou",
-  "kgvbENbUrpVD",
-  "BsuNt4du83OH",
-  "hecd90wWSNaY",
-  "V8e80BtPSlz1",
-  "7QTvDBqeWsDT",
-  "5xl5fRpx88qu",
-  "Hl3TKt27vI1j",
-  "Bb8cCN2TtYyo",
-  "Jgn84g0rO35D",
-  "sCkjh59uL3xY",
-  "8W86ivZ9ERhc",
-  "Jl6ffnKvcmsx",
-  "lW0D2PbQHomR",
-  "CzD4rJVlHG19",
-  "1lnCQxs3OOeQ",
-  "jmpAjr7686Gj",
-  "24qIwONOzOFq",
-  "Tg7yr5S22tvo",
-  "HsxsRdd1oanx"
+const videos = [
+{
+id:"7CW6RSX2nRou",
+img:"https://a.embedan.com/image/members/RjNmd3BsUVgySmpTSzBwZWRmRGZScjVQUzM5aVZuSDlaMEtpYjlhNm82KzNXQ2FXSUU0SkNjaUJNRlY4SU5Nczo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"kgvbENbUrpVD",
+img:"https://a.embedan.com/image/members/dTZvMkJqaEMzSDhZVVNYbkZad1dwV0FGVFF4NDVuRDdLMlBWL0ZKVUxiQnBXMllkSHJuajJYQUtXSmtTZERsazk2WVNEZHZFV3BVaG5ZZTRRRnhTZjVXdmNCV0ZaalJieUNvVkZWa1VHRW89OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"BsuNt4du83OH",
+img:"https://a.embedan.com/image/members/bGdKMjZqUTd5NEVXSFhub1JHOHNXWkVENmhNdWVWU2NucEprcEpqcFQ1VkxWRGUxQU5qbGdsSlpIR0hpWE4xajo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{id:"hecd90wWSNaY",img:""},
+{
+id:"V8e80BtPSlz1",
+img:"https://a.embedan.com/image/members/b3VUNm1PblJMdElDYktvNzBtdjJrTVVaTDkzU1duTXkxWk9SV1o0TTd5b1ZWbkg4TnRFY1Q3NjJtanZUd3I2RzNtOUlUZEV3ajJoS2ZkUGVTVVFFbFlxWVZvYUxrN2U3VkF6RmQvVlNSeW89OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"7QTvDBqeWsDT",
+img:"https://a.embedan.com/image/members/ZFNvQmJNSTVYRm1jd0diclkyK0VwclpRZTJHcmJpNGYwS2l2NzRVMU5lWkZmM09DQUU5VGZXTkc5NGVTeHlENWdNbVZweVJ1bDdFY1ZTaFdWcTBPU0VLSEZjNUU1ZGZ2Nys3ZGhXeEd4Vkk9OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"5xl5fRpx88qu",
+img:"https://a.embedan.com/image/members/RlNBQVZSQnBQYm9oRFB2eTdFOEtPRzNWdU9jRXl4TVlTQnZzYk9YWGFzTXVQdmpEcFphNGgrcndUd25LWkRqcTNMWWliRWdBV0ViTndZYjd5Mmp6MEE9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"Hl3TKt27vI1j",
+img:"https://a.embedan.com/image/members/MSt3MG1STVlPT21KQzJ5TzhPdCtVT0RlL3Brdm4rSGFPNERoZno0VjRYTm5TN3hSUHFGRm0yYkMxZmNxd3Eva0NRZmIzZ0RrcTJEVWpMZUdXbmQ0cEpra0J3WFhIdTIzWGZPTGU1TStTNjA9OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"Bb8cCN2TtYyo",
+img:"https://a.embedan.com/image/members/dUIwM3NiVktPTmp5VzhEYlpINFEyTzRCalJoQXZPQ0JLbUZFQmY5Tk9ISTNnVk5EL1VLZlg4aFhPUGVXY2kwUjNoTVhLT3ZVV1VtZVRaTGxHdWsvYkE9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"Jgn84g0rO35D",
+img:"https://a.embedan.com/image/members/SWRSbTcxN3NQYmFoenpzWHBXeElxclFOc09mak42eUVndDIydDM4eElwQ1hYbkhOL0k4S09WbTZuMmpCbjYycGE1S3FrbE1aMlgrUmJPNDZndUwvNkE9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"sCkjh59uL3xY",
+img:"https://a.embedan.com/image/members/VGRlSnNmbDlsUnpKUnE4S0dtTGh4aWJ4SlNIR0dERENYRmZRQkhRZFZDdFBXMXdBZ2VudGZBdEpDd3ZoNEhiVU9RSmVSOSsxalluQWpQR3lvdHZmOFE9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"8W86ivZ9ERhc",
+img:"https://a.embedan.com/image/members/OHZSM1BEMHlLQjRXTGxiQXlzOFpzdWRQWmFseVhVR3RRU0R4WHBlbGNMaXFYOGtaVUhybWU2YTQyWEdzRk9rbVhZSlFucHBYTVNzcHBJMG1xS1hHS0E9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"Jl6ffnKvcmsx",
+img:"https://a.embedan.com/image/members/M1RXRGZualpBS3djZmsycGRRWmEyYVFaSkdnU2JaL21YRVBLTk1GVUpuc214cG5rdkY3SDdRV2p3bEYzQ0p1Y1NBMGExcVJyeUxRT21NNHZzV2xhL2tVVHRQb215czF2YkxBUWVtNDNaNU09OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"lW0D2PbQHomR",
+img:"https://a.embedan.com/image/members/SWRSbTcxN3NQYmFoenpzWHBXeElxbmF5S2FLVHlkS3Y1Z2IzRVB1TkpUVDN1SFFocGxYOGd0a3A5OExDREFHMEpXend1dHBwc05EK2dRaUhla2VzS0E9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"CzD4rJVlHG19",
+img:"https://a.embedan.com/image/members/Vllwbm5JemJQRHNRTTdSRXMrOXZXOGR4N2cwMEpyaXM0R1hhaVVSN0VNWFFZeDJKY0ZIMWxzYUVhcSt2MjMxaFlmZjd4bm01cnlLMnlyNjBPS3pjUjlhM0NUVk5TVEtsK0pINXpVWENFQTQ9OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"1lnCQxs3OOeQ",
+img:"https://a.embedan.com/image/members/Vllwbm5JemJQRHNRTTdSRXMrOXZXenRpRnZqMjNGZnNSWFUweDZCeTBTRktXK3VNYVVjTWVmOUV6R1ZIUGZQWmRGaDV3L1ZCOThPY3htRGZIY0ZiVndNZVhTcG9uUzZDSytGdTdBNDRib0U9OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"jmpAjr7686Gj",
+img:"https://a.embedan.com/image/members/dWo4Z0Y2MTNHSjVBZ2hyS2dTaUhVMmNTbVlqbjBhaW52U0VpbWdRa0haSitRbVJpM3B1U08wU1lwNzgwU0RMb0ZmTjJyNXBqMXVLaGF3Q0V3ZGlmcmc9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"24qIwONOzOFq",
+img:"https://a.embedan.com/image/members/SWRSbTcxN3NQYmFoenpzWHBXeElxazYxc1dycUhZNHA1eUYwMlAvdktabnpkUXJtNG5uOWdsUWd1UWNYV29mcnN2ejRBbWVEOW4wN1h5MmNpY2N1anc9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+},
+{
+id:"Tg7yr5S22tvo",
+img:"https://a.embedan.com/image/members/Vllwbm5JemJQRHNRTTdSRXMrOXZXeTBaZGtKbkg5bFdmb3RTOFdnYUdpQU1FbTZGQjg5bTB4b01seGFDQzAyTjRMVWNLeGxYZW0rRVhPZ3ZCODhHZ09qZklCRHliSWk0cEJwV2g3WVZUZ289OjoTHebjOlo%2BnTPHJ5lpvdf5.webp"
+},
+{
+id:"HsxsRdd1oanx",
+img:"https://a.embedan.com/image/members/N2d4clVQaXUrZmlnQXYxNjlHRlc5OVp1VU5jQmhEaEhLNklDM01UQTFrNFFMRXdSYnpSTXgxNGJTaFcyd0I0eGxwU3VKaENabVBRWGtXSFFNMVVWeHc9PTo6Ex3m4zpaPp0zxyeZab3X%2BQ%3D%3D.webp"
+}
 ];
 
-const grid = document.getElementById("grid");
-const box = document.getElementById("box");
-const player = document.getElementById("player");
-const closeBtn = document.getElementById("closeBtn");
+const grid=document.getElementById("grid");
+const box=document.getElementById("box");
+const player=document.getElementById("player");
 
-videoIDs.forEach((id, index) => {
+videos.forEach((video,index)=>{
+ const card=document.createElement("button");
+ card.className="card";
+ card.type="button";
 
-  const card = document.createElement("button");
+ const thumb=document.createElement("div");
+ thumb.className="thumb";
 
-  card.className = "card";
-  card.type = "button";
-  card.setAttribute("aria-label", `Play video ${index + 1}`);
+ const img=document.createElement("img");
+ img.alt="Video "+(index+1);
+ img.loading="lazy";
 
-  card.innerHTML = `
-    <div class="thumb">
-      <span class="play"></span>
-    </div>
-    <span class="label">Video ${index + 1}</span>
-  `;
+ if(video.img){
+   img.src=video.img;
+ }else{
+   img.src="";
+ }
 
-  card.addEventListener("click", () => {
-    player.src = `https://tv1.indoav.app/e/${id}`;
-    box.showModal();
-  });
+ img.onerror=()=>{
+   img.style.display="none";
+ };
 
-  grid.appendChild(card);
+ const play=document.createElement("span");
+ play.className="play";
+
+ thumb.append(img,play);
+
+ const label=document.createElement("span");
+ label.className="label";
+ label.textContent="Video "+(index+1);
+
+ card.append(thumb,label);
+
+ card.onclick=()=>{
+   player.src="https://tv1.indoav.app/e/"+video.id;
+   box.showModal();
+ };
+
+ grid.append(card);
 });
 
-function closePlayer() {
-  player.src = "";
-  if (box.open) box.close();
+function closePlayer(){
+ player.src="";
+ if(box.open)box.close();
 }
 
-closeBtn.addEventListener("click", closePlayer);
+document.getElementById("closeBtn").onclick=closePlayer;
 
-box.addEventListener("close", () => {
-  player.src = "";
-});
-
-box.addEventListener("click", (event) => {
-  if (event.target === box) {
-    closePlayer();
-  }
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && box.open) {
-    closePlayer();
-  }
+box.addEventListener("close",()=>{
+ player.src="";
 });
 </script>
-
 </body>
 </html>
